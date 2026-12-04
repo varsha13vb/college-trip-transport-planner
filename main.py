@@ -1,65 +1,145 @@
 
-from modules.passenger import add_passenger, view_passengers
-from modules.bus import add_bus, view_buses
-from modules.allocation import group_passengers, allocate_buses
-from modules.reports import generate_passenger_lists
+from modules.passenger import Passenger, PassengerManager
+from modules.bus import Bus, BusManager
+from modules.allocation import Allocation
+from modules.reports import Report
 
 
-# Hardcoded sample passenger data
+class TransportPlanner:
+
+    def __init__(self, passengers, buses):
+
+        self.passenger_manager = PassengerManager(passengers)
+        self.bus_manager = BusManager(buses)
+        self.allocation = Allocation()
+        self.report = Report()
+
+    def add_passenger(self):
+
+        self.passenger_manager.add_passenger()
+
+        # Reset previous allocation
+        self.allocation.allocations = {}
+
+    def view_passengers(self):
+        self.passenger_manager.view_passengers()
+
+    def add_bus(self):
+
+        self.bus_manager.add_bus()
+
+        # Reset previous allocation
+        self.allocation.allocations = {}
+
+    def view_buses(self):
+        self.bus_manager.view_buses()
+
+    def group_passengers(self):
+
+        groups = self.allocation.group_passengers(
+            self.passenger_manager.passengers
+        )
+
+        if not groups:
+            print("No passengers available.")
+
+        else:
+            print("\n===== PASSENGER GROUPS =====")
+
+            for pickup, group in groups.items():
+                print(pickup, ":", len(group), "passengers")
+
+    def allocate_passengers(self):
+
+        # Reset previous allocation
+        self.allocation.allocations = {}
+
+        allocations = self.allocation.allocate_buses(
+            self.passenger_manager.passengers,
+            self.bus_manager.buses
+        )
+
+        if allocations:
+            print("Bus allocation completed!")
+
+    def generate_passenger_lists(self):
+
+        if not self.allocation.allocations:
+            print("Please allocate passengers first.")
+
+        else:
+            self.report.generate_passenger_lists(
+                self.allocation.allocations,
+                self.bus_manager.buses
+            )
+
+
+# Hardcoded sample passenger data (Bengaluru pickup areas)
 
 passengers = [
-    {"id": "101", "name": "Aarav", "pickup": "Dharwad"},
-    {"id": "102", "name": "Anu", "pickup": "Hubballi"},
-    {"id": "103", "name": "Ravi", "pickup": "Bengaluru"},
-    {"id": "104", "name": "Diya", "pickup": "Mysuru"},
-    {"id": "105", "name": "Arjun", "pickup": "Belagavi"},
-    {"id": "106", "name": "Meera", "pickup": "Mangaluru"},
-    {"id": "107", "name": "Adi", "pickup": "Davanagere"},
-    {"id": "108", "name": "Sana", "pickup": "Shivamogga"},
-    {"id": "109", "name": "Vikram", "pickup": "Udupi"},
-    {"id": "110", "name": "Isha", "pickup": "Tumakuru"},
-    {"id": "111", "name": "Kiran", "pickup": "Dharwad"},
-    {"id": "112", "name": "Priya", "pickup": "Hubballi"},
-    {"id": "113", "name": "Rahul", "pickup": "Bengaluru"},
-    {"id": "114", "name": "Nisha", "pickup": "Mysuru"},
-    {"id": "115", "name": "Sid", "pickup": "Belagavi"},
-    {"id": "116", "name": "Kavya", "pickup": "Mangaluru"},
-    {"id": "117", "name": "Manu", "pickup": "Davanagere"},
-    {"id": "118", "name": "Aisha", "pickup": "Shivamogga"},
-    {"id": "119", "name": "Dev", "pickup": "Udupi"},
-    {"id": "120", "name": "Pooja", "pickup": "Tumakuru"},
-    {"id": "121", "name": "Neil", "pickup": "Dharwad"},
-    {"id": "122", "name": "Tanvi", "pickup": "Hubballi"},
-    {"id": "123", "name": "Hari", "pickup": "Bengaluru"},
-    {"id": "124", "name": "Riya", "pickup": "Mysuru"},
-    {"id": "125", "name": "Akash", "pickup": "Belagavi"},
-    {"id": "126", "name": "Sneha", "pickup": "Mangaluru"},
-    {"id": "127", "name": "Varun", "pickup": "Davanagere"},
-    {"id": "128", "name": "Maya", "pickup": "Shivamogga"},
-    {"id": "129", "name": "Kabir", "pickup": "Udupi"},
-    {"id": "130", "name": "Sana", "pickup": "Tumakuru"},
-    {"id": "131", "name": "Nikhil", "pickup": "Dharwad"},
-    {"id": "132", "name": "Lavi", "pickup": "Hubballi"},
-    {"id": "133", "name": "Om", "pickup": "Bengaluru"},
-    {"id": "134", "name": "Tara", "pickup": "Mysuru"},
-    {"id": "135", "name": "Yash", "pickup": "Belagavi"}
+
+    Passenger("101", "Aarav", "JP Nagar"),
+    Passenger("102", "Anu", "Jayanagar"),
+    Passenger("103", "Ravi", "Banashankari"),
+    Passenger("104", "Diya", "Rajajinagar"),
+    Passenger("105", "Arjun", "JP Nagar"),
+    Passenger("106", "Meera", "Jayanagar"),
+    Passenger("107", "Adi", "Banashankari"),
+    Passenger("108", "Sana", "Rajajinagar"),
+    Passenger("109", "Vikram", "JP Nagar"),
+    Passenger("110", "Isha", "Jayanagar"),
+    Passenger("111", "Kiran", "Banashankari"),
+    Passenger("112", "Priya", "Rajajinagar"),
+    Passenger("113", "Rahul", "JP Nagar"),
+    Passenger("114", "Nisha", "Jayanagar"),
+    Passenger("115", "Sid", "Banashankari"),
+    Passenger("116", "Kavya", "Rajajinagar"),
+    Passenger("117", "Manu", "JP Nagar"),
+    Passenger("118", "Aisha", "Jayanagar"),
+    Passenger("119", "Dev", "Banashankari"),
+    Passenger("120", "Pooja", "Rajajinagar"),
+    Passenger("121", "Neil", "JP Nagar"),
+    Passenger("122", "Tanvi", "Jayanagar"),
+    Passenger("123", "Hari", "Banashankari"),
+    Passenger("124", "Riya", "Rajajinagar"),
+    Passenger("125", "Akash", "JP Nagar"),
+    Passenger("126", "Sneha", "Jayanagar"),
+    Passenger("127", "Varun", "Banashankari"),
+    Passenger("128", "Maya", "Rajajinagar"),
+    Passenger("129", "Kabir", "JP Nagar"),
+    Passenger("130", "Sana", "Jayanagar"),
+    Passenger("131", "Nikhil", "Banashankari"),
+    Passenger("132", "Lavi", "Rajajinagar"),
+    Passenger("133", "Om", "JP Nagar"),
+    Passenger("134", "Tara", "Jayanagar"),
+    Passenger("135", "Yash", "Banashankari")
+
 ]
 
 
 # Hardcoded sample bus data
+
 buses = [
-    {"bus_no": "KA01AB1234", "capacity": 10},
-    {"bus_no": "KA01CD5678", "capacity": 10},
-    {"bus_no": "KA01EF9012", "capacity": 8},
-    {"bus_no": "KA02CD3344", "capacity": 9}
+
+    Bus("KA01AB1234", 10),
+    Bus("KA01CD5678", 10),
+    Bus("KA01EF9012", 8),
+    Bus("KA02CD3344", 9)
+
 ]
 
-allocations = {}
 
+# Create TransportPlanner object
+
+planner = TransportPlanner(passengers, buses)
+
+
+# Main menu
 
 while True:
 
     print("\n===== COLLEGE TRIP TRANSPORT PLANNER =====")
+
     print("1. Add Passenger")
     print("2. View Passengers")
     print("3. Add Bus")
@@ -72,37 +152,25 @@ while True:
     choice = input("Enter your choice: ")
 
     if choice == "1":
-        add_passenger(passengers)
+        planner.add_passenger()
 
     elif choice == "2":
-        view_passengers(passengers)
+        planner.view_passengers()
 
     elif choice == "3":
-        add_bus(buses)
+        planner.add_bus()
 
     elif choice == "4":
-        view_buses(buses)
+        planner.view_buses()
 
     elif choice == "5":
-        groups = group_passengers(passengers)
-
-        if not groups:
-            print("No passengers available.")
-        else:
-            print("\n===== PASSENGER GROUPS =====")
-            for pickup, group in groups.items():
-                print(pickup, ":", len(group), "passengers")
+        planner.group_passengers()
 
     elif choice == "6":
-        allocations = allocate_buses(passengers, buses)
-        if allocations:
-            print("Bus allocation completed!")
+        planner.allocate_passengers()
 
     elif choice == "7":
-        if not allocations:
-            print("Please allocate passengers first.")
-        else:
-            generate_passenger_lists(allocations, buses)
+        planner.generate_passenger_lists()
 
     elif choice == "8":
         print("Thank you for using the planner!")

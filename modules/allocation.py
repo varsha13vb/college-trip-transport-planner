@@ -1,113 +1,127 @@
 
-def group_passengers(passengers):
-    groups = {}
+class Allocation:
 
-    for passenger in passengers:
-        pickup = passenger["pickup"]
+    def __init__(self):
+        self.allocations = {}
 
-        if pickup not in groups:
-            groups[pickup] = []
+    def group_passengers(self, passengers):
 
-        groups[pickup].append(passenger)
+        groups = {}
 
-    return groups
+        for passenger in passengers:
 
+            pickup = passenger.pickup
 
-def allocate_buses(passengers, buses):
+            if pickup not in groups:
+                groups[pickup] = []
 
-    if not passengers:
-        print("No passengers available for allocation.")
-        return {}
+            groups[pickup].append(passenger)
 
-    if not buses:
-        print("No buses available!")
-        return {}
+        return groups
 
-    allocations = {bus["bus_no"]: [] for bus in buses}
+    def allocate_buses(self, passengers, buses):
 
-    groups = group_passengers(passengers)
+        # Reset previous allocations
+        self.allocations = {}
 
-    # Sort pickup groups from largest to smallest
-    sorted_groups = sorted(
-        groups.items(),
-        key=lambda item: len(item[1]),
-        reverse=True
-    )
+        if not passengers:
+            print("No passengers available for allocation.")
+            return {}
 
-    unallocated_groups = []
+        if not buses:
+            print("No buses available!")
+            return {}
 
-    for pickup, group in sorted_groups:
+        self.allocations = {
+            bus.bus_no: [] for bus in buses
+        }
 
-        group_size = len(group)
-        assigned = False
+        groups = self.group_passengers(passengers)
 
-        # Find a bus with enough seats for the entire group
-        for bus in buses:
+        # Sort pickup groups from largest to smallest
+        sorted_groups = sorted(
+            groups.items(),
+            key=lambda item: len(item[1]),
+            reverse=True
+        )
 
-            bus_no = bus["bus_no"]
-            available_seats = bus["capacity"] - len(allocations[bus_no])
+        unallocated_groups = []
 
-            if available_seats >= group_size:
+        for pickup, group in sorted_groups:
 
-                allocations[bus_no].extend(group)
-                assigned = True
+            group_size = len(group)
+            assigned = False
 
+            # Find a bus with enough seats for the entire group
+            for bus in buses:
+
+                bus_no = bus.bus_no
+
+                available_seats = (
+                    bus.capacity - len(self.allocations[bus_no])
+                )
+
+                if available_seats >= group_size:
+
+                    self.allocations[bus_no].extend(group)
+                    assigned = True
+
+                    print(
+                        pickup,
+                        "-",
+                        group_size,
+                        "passengers allocated to",
+                        bus_no
+                    )
+
+                    break
+
+            if not assigned:
+                unallocated_groups.append((pickup, group))
+
+        # Display allocation summary
+        print("\n===== ALLOCATION SUMMARY =====")
+
+        allocated_count = sum(
+            len(passenger_list)
+            for passenger_list in self.allocations.values()
+        )
+
+        unallocated_count = sum(
+            len(group)
+            for pickup, group in unallocated_groups
+        )
+
+        print("Total Passengers:", len(passengers))
+        print("Allocated Passengers:", allocated_count)
+        print("Unallocated Passengers:", unallocated_count)
+
+        if unallocated_groups:
+
+            print("\n===== GROUPS NOT ALLOCATED =====")
+
+            for pickup, group in unallocated_groups:
                 print(
                     pickup,
                     "-",
-                    group_size,
-                    "passengers allocated to",
-                    bus_no
+                    len(group),
+                    "passengers could not be allocated together"
                 )
 
-                break
+        else:
+            print("\nAll pickup groups allocated successfully!")
 
-        if not assigned:
-            unallocated_groups.append((pickup, group))
+        # Display bus-wise seat availability
+        print("\n===== BUS CAPACITY DETAILS =====")
 
-    # Display allocation summary
-    print("\n===== ALLOCATION SUMMARY =====")
+        for bus in buses:
 
-    allocated_count = sum(
-        len(passenger_list)
-        for passenger_list in allocations.values()
-    )
+            bus_no = bus.bus_no
+            occupied = len(self.allocations[bus_no])
+            available = bus.capacity - occupied
 
-    unallocated_count = sum(
-        len(group)
-        for pickup, group in unallocated_groups
-    )
+            print("\nBus:", bus_no)
+            print("Occupied Seats:", occupied)
+            print("Available Seats:", available)
 
-    print("Total Passengers:", len(passengers))
-    print("Allocated Passengers:", allocated_count)
-    print("Unallocated Passengers:", unallocated_count)
-
-    if unallocated_groups:
-
-        print("\n===== GROUPS NOT ALLOCATED =====")
-
-        for pickup, group in unallocated_groups:
-            print(
-                pickup,
-                "-",
-                len(group),
-                "passengers could not be allocated together"
-            )
-
-    else:
-        print("\nAll pickup groups allocated successfully!")
-
-    # Display bus-wise seat availability
-    print("\n===== BUS CAPACITY DETAILS =====")
-
-    for bus in buses:
-
-        bus_no = bus["bus_no"]
-        occupied = len(allocations[bus_no])
-        available = bus["capacity"] - occupied
-
-        print("\nBus:", bus_no)
-        print("Occupied Seats:", occupied)
-        print("Available Seats:", available)
-
-    return allocations
+        return self.allocations

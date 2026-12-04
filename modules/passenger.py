@@ -1,38 +1,48 @@
 
-def add_passenger(passengers):
-    student_id = input("Enter Student ID: ")
-    name = input("Enter Student Name: ")
-    pickup = input("Enter Pickup Point: ")
+class Passenger:
 
-    if not student_id or not name or not pickup:
-        print("All fields are required!")
-        return
+    def __init__(self, student_id, name, pickup):
+        self.student_id = student_id
+        self.name = name
+        self.pickup = pickup
 
-    for passenger in passengers:
-        if passenger["id"] == student_id:
-            print("Student ID already exists!")
+
+class PassengerManager:
+
+    def __init__(self, passengers=None):
+        self.passengers = passengers if passengers is not None else []
+
+    def add_passenger(self):
+
+        student_id = input("Enter Student ID: ")
+        name = input("Enter Student Name: ")
+        pickup = input("Enter Pickup Point: ")
+
+        # Check for duplicate Student ID
+        for passenger in self.passengers:
+            if passenger.student_id == student_id:
+                print("Student ID already exists!")
+                return
+
+        # Create a Passenger object
+        passenger = Passenger(student_id, name, pickup)
+
+        # Add passenger to the list
+        self.passengers.append(passenger)
+
+        print("Passenger added successfully!")
+
+    def view_passengers(self):
+
+        if not self.passengers:
+            print("No passengers registered.")
             return
 
-    passenger = {
-        "id": student_id,
-        "name": name,
-        "pickup": pickup
-    }
+        print("\n===== PASSENGER DETAILS =====")
 
-    passengers.append(passenger)
-    print("Passenger added successfully!")
-
-
-def view_passengers(passengers):
-    if not passengers:
-        print("No passengers registered.")
-        return
-
-    print("\n===== PASSENGER DETAILS =====")
-
-    for p in passengers:
-        print(
-            "SRN:", p["id"],
-            "| Name:", p["name"],
-            "| Pickup:", p["pickup"]
-        )
+        for passenger in self.passengers:
+            print(
+                "SRN:", passenger.student_id,
+                "| Name:", passenger.name,
+                "| Pickup:", passenger.pickup
+            )

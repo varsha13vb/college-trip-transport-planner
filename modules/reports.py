@@ -1,29 +1,32 @@
 
-def generate_passenger_lists(allocations, buses):
+class Report:
 
-    for bus in buses:
+    def generate_passenger_lists(self, allocations, buses):
 
-        bus_no = bus["bus_no"]
-        passengers = allocations.get(bus_no, [])
+        for bus in buses:
 
-        print("\n==========================")
-        print("BUS:", bus_no)
-        print("==========================")
+            bus_no = bus.bus_no
+            passengers = allocations.get(bus_no, [])
 
-        if not passengers:
-            print("No passengers assigned.")
+            print("\n==========================")
+            print("BUS:", bus_no)
+            print("==========================")
 
-        for i, passenger in enumerate(passengers, start=1):
-            print(
-                "Seat:", i,
-                "| SRN:", passenger["id"],
-                "| Name:", passenger["name"],
-                "| Pickup:", passenger["pickup"]
-            )
+            if not passengers:
+                print("No passengers assigned.")
 
-        occupied = len(passengers)
-        available = bus["capacity"] - occupied
+            for i, passenger in enumerate(passengers, start=1):
 
-        print("--------------------------")
-        print("Occupied Seats:", occupied)
-        print("Available Seats:", available)
+                print(
+                    "Seat:", i,
+                    "| SRN:", passenger.student_id,
+                    "| Name:", passenger.name,
+                    "| Pickup:", passenger.pickup
+                )
+
+            occupied = len(passengers)
+            available = bus.capacity - occupied
+
+            print("--------------------------")
+            print("Occupied Seats:", occupied)
+            print("Available Seats:", available)
