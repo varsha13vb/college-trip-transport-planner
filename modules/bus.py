@@ -13,7 +13,7 @@ class BusManager:
 
     def add_bus(self):
 
-        bus_no = input("Enter Bus Number: ")
+        bus_no = input("Enter Bus Number: ").strip()
 
         if not bus_no:
             print("Bus Number is required!")
@@ -25,7 +25,13 @@ class BusManager:
                 print("Bus Number already exists!")
                 return
 
-        capacity = int(input("Enter Seating Capacity: "))
+        capacity_input = input("Enter Seating Capacity: ")
+
+        if not capacity_input.isdigit() or int(capacity_input) <= 0:
+            print("Please enter a valid seating capacity!")
+            return
+
+        capacity = int(capacity_input)
 
         bus = Bus(bus_no, capacity)
 

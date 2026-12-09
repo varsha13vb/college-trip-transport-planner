@@ -12,11 +12,10 @@ class PassengerManager:
     def __init__(self, passengers=None):
         self.passengers = passengers if passengers is not None else []
 
-    def add_passenger(self):
+    def add_passenger(self, pickup_points):
 
         student_id = input("Enter Student ID: ")
         name = input("Enter Student Name: ")
-        pickup = input("Enter Pickup Point: ")
 
         # Check for duplicate Student ID
         for passenger in self.passengers:
@@ -24,10 +23,32 @@ class PassengerManager:
                 print("Student ID already exists!")
                 return
 
+        if not pickup_points:
+            print("No approved pickup points available!")
+            return
+
+        print("\n===== APPROVED PICKUP POINTS =====")
+
+        for index, point in enumerate(pickup_points, start=1):
+            print(index, ".", point.location)
+
+        choice = input("Select Pickup Point Number: ")
+
+        if not choice.isdigit():
+            print("Invalid pickup point selection!")
+            return
+
+        choice = int(choice)
+
+        if choice < 1 or choice > len(pickup_points):
+            print("Invalid pickup point selection!")
+            return
+
+        pickup = pickup_points[choice - 1].location
+
         # Create a Passenger object
         passenger = Passenger(student_id, name, pickup)
 
-        # Add passenger to the list
         self.passengers.append(passenger)
 
         print("Passenger added successfully!")
